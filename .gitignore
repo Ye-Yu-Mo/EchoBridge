@@ -1,0 +1,65 @@
+# Rust Backend
+/backend/target/
+/backend/Cargo.lock
+/backend/**/*.rs.bk
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/.vite/
+/frontend/.env.local
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Temporary files
+/tmp/
+/backend/tmp/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Python (Whisper service)
+/whisper-service/__pycache__/
+/whisper-service/*.pyc
+/whisper-service/.pytest_cache/
+/whisper-service/venv/
+/whisper-service/.venv/
+/whisper-service/*.egg-info/
+/whisper-service/uploads/
+
+# Environment variables (keep templates)
+.env
+backend/.env
+whisper-service/.env
+
+# Keep template env files
+!frontend/.env.development
+!frontend/.env.production
+!backend/.env.example
+!whisper-service/.env.example
