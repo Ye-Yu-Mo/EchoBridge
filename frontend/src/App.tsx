@@ -129,7 +129,7 @@ function App() {
   }, [stopRecording, sendEnd]);
 
   const handleDownload = useCallback(
-    (format: 'txt' | 'docx' | 'audio', targetTaskId?: string) => {
+    (format: 'txt' | 'docx', targetTaskId?: string) => {
       const resolvedId = targetTaskId ?? taskId;
       if (!resolvedId) return;
 

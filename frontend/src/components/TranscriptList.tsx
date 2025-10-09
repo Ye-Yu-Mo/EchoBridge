@@ -8,10 +8,7 @@ const formatTimestamp = (value: number) => {
 interface TranscriptListProps {
   segments: TranscriptionSegment[];
   taskId: string | null;
-  onDownload: (
-    format: 'txt' | 'docx' | 'audio',
-    taskId?: string
-  ) => void;
+  onDownload: (format: 'txt' | 'docx', taskId?: string) => void;
   history: TranscriptionSession[];
 }
 

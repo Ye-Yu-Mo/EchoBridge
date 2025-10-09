@@ -33,7 +33,7 @@ async fn handle_session(
     send_json(&mut sender, json!({"task_id": &task_id, "status": "ready"})).await?;
     tracing::info!("Task created: {}", task_id);
 
-    let audio_buffer = Arc::new(Mutex::new(AudioBuffer::new(task_id.clone())));
+    let audio_buffer = Arc::new(Mutex::new(AudioBuffer::new()));
     let mut sequence_counter = 0i32;
 
     while let Some(msg) = receiver.next().await {
@@ -103,10 +103,7 @@ async fn handle_audio_chunk(
 
     {
         let mut buffer = audio_buffer.lock().await;
-        buffer.append(data).await.map_err(|e| {
-            tracing::error!("Failed to append audio: {}", e);
-            format!("Failed to save audio: {}", e)
-        })?;
+        buffer.append(data);
     }
 
     // Process immediately for real-time behavior
@@ -123,18 +120,22 @@ async fn process_audio_buffer(
     sequence_counter: &mut i32,
     state: &AppState,
 ) -> Result<()> {
-    // Save buffer to temporary file
-    let audio_file = {
-        let buffer = audio_buffer.lock().await;
-        buffer.save_to_file().await?
+    let audio_data = {
+        let mut buffer = audio_buffer.lock().await;
+        buffer.take()
     };
 
-    tracing::info!("Processing audio file: {:?}", audio_file);
+    if audio_data.is_empty() {
+        tracing::debug!("Audio buffer for task {} is empty, skipping", task_id);
+        return Ok(());
+    }
+
+    tracing::info!("Processing audio buffer for task {}", task_id);
 
     // Transcribe audio using Whisper
     let original_text = state
         .whisper
-        .transcribe(&audio_file)
+        .transcribe(audio_data)
         .await
         .unwrap_or_else(|e| {
             tracing::error!("Whisper transcribe failed: {}", e);
@@ -186,9 +187,6 @@ async fn process_audio_buffer(
     .await?;
 
     *sequence_counter += 1;
-
-    // Clear buffer
-    audio_buffer.lock().await.clear();
 
     Ok(())
 }

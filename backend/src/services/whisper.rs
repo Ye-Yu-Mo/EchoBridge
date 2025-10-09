@@ -1,6 +1,5 @@
 use anyhow::{Context, Result};
 use serde::Deserialize;
-use std::path::Path;
 
 #[derive(Deserialize)]
 struct TranscribeResponse {
@@ -22,23 +21,9 @@ impl WhisperService {
     }
 
     /// Transcribe audio file to text using Whisper HTTP API
-    pub async fn transcribe(&self, audio_path: &Path) -> Result<String> {
-        let file = tokio::fs::File::open(audio_path)
-            .await
-            .context("Failed to open audio file")?;
-
-        let file_name = audio_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("audio.wav");
-
-        let stream = tokio_util::io::ReaderStream::new(file);
-        let body = reqwest::Body::wrap_stream(stream);
-
-        let form = reqwest::multipart::Form::new().part(
-            "file",
-            reqwest::multipart::Part::stream(body).file_name(file_name.to_string()),
-        );
+    pub async fn transcribe(&self, audio_data: Vec<u8>) -> Result<String> {
+        let part = reqwest::multipart::Part::bytes(audio_data).file_name("audio.webm");
+        let form = reqwest::multipart::Form::new().part("file", part);
 
         let response = self
             .client
