@@ -5,8 +5,11 @@ mod models;
 mod services;
 
 use axum::{routing::get, Router};
-use std::sync::Arc;
-use tower_http::cors::CorsLayer;
+use std::{path::PathBuf, sync::Arc};
+use tower_http::{
+    cors::CorsLayer,
+    services::{ServeDir, ServeFile},
+};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::handlers::{download::download_handler, ws_transcribe_handler, AppState};
@@ -61,10 +64,25 @@ async fn main() -> anyhow::Result<()> {
         translator,
     });
 
+    // Static asset service (default to frontend dist folder)
+    let frontend_dist =
+        std::env::var("FRONTEND_DIST_DIR").unwrap_or_else(|_| "../frontend/dist".to_string());
+    let frontend_path = PathBuf::from(&frontend_dist);
+    let index_path = frontend_path.join("index.html");
+
+    if !index_path.exists() {
+        tracing::warn!(
+            "Frontend build not found at {} – SPA routes will return 404 until assets are built",
+            index_path.display()
+        );
+    }
+    let spa_fallback = ServeDir::new(frontend_path).not_found_service(ServeFile::new(index_path));
+
     // Build router
     let app = Router::new()
         .route("/ws/transcribe", get(ws_transcribe_handler))
         .route("/download/{task_id}/{format}", get(download_handler))
+        .fallback_service(spa_fallback)
         .layer(CorsLayer::permissive())
         .with_state(state);
 

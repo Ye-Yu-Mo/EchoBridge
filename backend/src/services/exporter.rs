@@ -20,7 +20,6 @@ impl ExportService {
         result
     }
 
-
     /// Export segments as DOCX document with bilingual subtitle format
     pub fn export_docx(segments: &[TranscriptionSegment]) -> Result<Vec<u8>> {
         let mut doc = Docx::new();

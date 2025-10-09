@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ConnectionState } from '../types';
 import type { WebSocketMessage } from '../types';
+import { ConnectionState } from '../types';
+import { WS_BASE_URL } from '../config';
 
-const WS_URL = `${import.meta.env.VITE_WS_URL || 'ws://localhost:20000'}/ws/transcribe`;
+const WS_URL = `${WS_BASE_URL}/ws/transcribe`;
 const RECONNECT_DELAY = 3000; // 3 seconds
 
 interface UseWebSocketReturn {

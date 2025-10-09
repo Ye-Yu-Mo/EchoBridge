@@ -3,6 +3,7 @@ import { Recorder } from './components/Recorder';
 import { TranscriptList } from './components/TranscriptList';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useRecorder } from './hooks/useRecorder';
+import { API_BASE_URL } from './config';
 import type {
   TranscriptionSegment,
   TranscriptionSession,
@@ -99,7 +100,6 @@ function App() {
     } catch (err) {
       console.warn('Failed to restore transcription history:', err);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -133,8 +133,7 @@ function App() {
       const resolvedId = targetTaskId ?? taskId;
       if (!resolvedId) return;
 
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:20000';
-      const url = `${apiUrl}/download/${resolvedId}/${format}`;
+      const url = `${API_BASE_URL}/download/${resolvedId}/${format}`;
       window.open(url, '_blank');
     },
     [taskId]
